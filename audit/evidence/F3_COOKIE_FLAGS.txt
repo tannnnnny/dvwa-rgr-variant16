@@ -1,0 +1,10 @@
+# F3_COOKIE_FLAGS: Відсутні атрибути захисту cookie
+
+Set-Cookie для dvwaSession (рівень low):
+  dvwaSession=5
+
+Set-Cookie під час входу (PHPSESSID):
+
+Прапорець HttpOnly відсутній -> cookie доступний із JavaScript (крадіжка через XSS).
+Прапорець SameSite відсутній -> cookie додається до міжсайтових запитів (посилює CSRF, F1).
+Прапорець Secure відсутній -> cookie передається відкритим каналом.

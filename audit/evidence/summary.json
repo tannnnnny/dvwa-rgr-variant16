@@ -1,0 +1,32 @@
+[
+  {
+    "id": "F1",
+    "name": "CSRF (зміна пароля)",
+    "confirmed": true
+  },
+  {
+    "id": "F2",
+    "name": "Слабкі session ID",
+    "confirmed": true
+  },
+  {
+    "id": "F3",
+    "name": "Прапорці cookie",
+    "confirmed": true
+  },
+  {
+    "id": "F4",
+    "name": "SQL-ін'єкція",
+    "confirmed": true
+  },
+  {
+    "id": "F5",
+    "name": "Відбите XSS",
+    "confirmed": true
+  },
+  {
+    "id": "F6",
+    "name": "Збережене XSS",
+    "confirmed": true
+  }
+]
