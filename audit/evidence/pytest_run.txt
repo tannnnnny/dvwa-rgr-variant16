@@ -1,0 +1,33 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.7, pytest-7.4.4, pluggy-1.0.0 -- C:\Program Files\Anaconda\python.exe
+rootdir: D:\Education\Semester7\Безпека ПЗ\РГР\repo\tests
+plugins: anyio-4.16.0
+collecting ... collected 25 items
+
+test_regression.py::test_csrf_vulnerable PASSED                          [  4%]
+test_regression.py::test_csrf_fixed_forged_get PASSED                    [  8%]
+test_regression.py::test_csrf_fixed_forged_post_form PASSED              [ 12%]
+test_regression.py::test_csrf_fixed_legit_change_works PASSED            [ 16%]
+test_regression.py::test_csrf_token_vulnerable_is_md5 PASSED             [ 20%]
+test_regression.py::test_csrf_token_fixed_is_random_256bit PASSED        [ 24%]
+test_regression.py::test_weak_session_vulnerable PASSED                  [ 28%]
+test_regression.py::test_weak_session_fixed PASSED                       [ 32%]
+test_regression.py::test_cookie_flags_vulnerable PASSED                  [ 36%]
+test_regression.py::test_cookie_flags_fixed PASSED                       [ 40%]
+test_regression.py::test_session_fixation_vulnerable PASSED              [ 44%]
+test_regression.py::test_session_fixation_fixed PASSED                   [ 48%]
+test_regression.py::test_sqli_vulnerable PASSED                          [ 52%]
+test_regression.py::test_sqli_union_vulnerable[low] PASSED               [ 56%]
+test_regression.py::test_sqli_union_vulnerable[medium] PASSED            [ 60%]
+test_regression.py::test_sqli_union_vulnerable[high] PASSED              [ 64%]
+test_regression.py::test_sqli_fixed PASSED                               [ 68%]
+test_regression.py::test_sqli_union_fixed[low] PASSED                    [ 72%]
+test_regression.py::test_sqli_union_fixed[medium] PASSED                 [ 76%]
+test_regression.py::test_sqli_union_fixed[high] PASSED                   [ 80%]
+test_regression.py::test_sqli_fixed_legit_query_works PASSED             [ 84%]
+test_regression.py::test_xss_reflected_vulnerable PASSED                 [ 88%]
+test_regression.py::test_xss_reflected_fixed PASSED                      [ 92%]
+test_regression.py::test_xss_stored_vulnerable PASSED                    [ 96%]
+test_regression.py::test_xss_stored_fixed PASSED                         [100%]
+
+============================= 25 passed in 0.82s ==============================

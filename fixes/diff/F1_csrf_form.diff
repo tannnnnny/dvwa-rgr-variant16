@@ -1,0 +1,19 @@
+--- a/original/vulnerabilities/csrf/index.php
++++ b/overlay/vulnerabilities/csrf/index.php
+@@ -52,7 +52,7 @@ $page[ 'body' ] .= "
+ 			".$testCredentials ."
+ 		</div><br />
+-		<form action=\"#\" method=\"GET\">";
++		<form action=\"#\" method=\"POST\">";
+ 
+-if( $vulnerabilityFile == 'impossible.php' ) {
++{ // [РГР-16 FIX F1] метод POST і поле поточного пароля - на всіх рівнях
+ 	$page[ 'body' ] .= "
+ 			Current password:<br />
+@@ -68,5 +68,5 @@ $page[ 'body' ] .= "
+ 			<input type=\"submit\" value=\"Change\" name=\"Change\">\n";
+ 
+-if( $vulnerabilityFile == 'high.php' || $vulnerabilityFile == 'impossible.php' )
++// [РГР-16 FIX F1] анти-CSRF токен - на всіх рівнях
+ 	$page[ 'body' ] .= "			" . tokenField();
+ 

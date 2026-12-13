@@ -1,0 +1,71 @@
+--- a/original/vulnerabilities/csrf/source/low.php
++++ b/overlay/vulnerabilities/csrf/source/fixed.php
+@@ -1,30 +1,50 @@
+ <?php
++/*
++ * [РГР-16 FIX F1] CSRF при зміні пароля (CWE-352).
++ *
++ * БУЛО (low.php): зміна пароля за GET-запитом
++ *   if( isset( $_GET[ 'Change' ] ) ) { ...UPDATE users SET password = '$pass_new'... }
++ *   - немає анти-CSRF токена, немає підтвердження поточного пароля,
++ *     операція зі зміною стану доступна методом GET (працює з <img>/посилання),
++ *     SQL-запит зібрано конкатенацією.
++ *
++ * СТАЛО:
++ *   1) лише POST (GET-запит із параметрами нічого не змінює);
++ *   2) обов'язковий анти-CSRF токен, прив'язаний до сесії
++ *      (random_bytes(32), hash_equals - див. dvwaPage.inc.php);
++ *   3) підтвердження поточного пароля (повторна автентифікація);
++ *   4) параметризовані запити PDO;
++ *   5) після зміни пароля - новий ідентифікатор сесії.
++ */
+ 
+-if( isset( $_GET[ 'Change' ] ) ) {
+-	// Get input
+-	$pass_new  = $_GET[ 'password_new' ];
+-	$pass_conf = $_GET[ 'password_conf' ];
++if( $_SERVER[ 'REQUEST_METHOD' ] === 'POST' && isset( $_POST[ 'Change' ] ) ) {
++	checkToken( $_POST[ 'user_token' ] ?? '', $_SESSION[ 'session_token' ] ?? '', 'index.php' );
+ 
+-	// Do the passwords match?
+-	if( $pass_new == $pass_conf ) {
+-		// They do!
+-		$pass_new = ((isset($GLOBALS["___mysqli_ston"]) && is_object($GLOBALS["___mysqli_ston"])) ? mysqli_real_escape_string($GLOBALS["___mysqli_ston"],  $pass_new ) : ((trigger_error("[MySQLConverterToo] Fix the mysql_escape_string() call! This code does not work.", E_USER_ERROR)) ? "" : ""));
+-		$pass_new = md5( $pass_new );
++	$pass_curr = (string)( $_POST[ 'password_current' ] ?? '' );
++	$pass_new  = (string)( $_POST[ 'password_new' ] ?? '' );
++	$pass_conf = (string)( $_POST[ 'password_conf' ] ?? '' );
++	$user      = dvwaCurrentUser();
+ 
+-		// Update the database
+-		$current_user = dvwaCurrentUser();
+-		$insert = "UPDATE `users` SET password = '$pass_new' WHERE user = '" . $current_user . "';";
+-		$result = mysqli_query($GLOBALS["___mysqli_ston"],  $insert ) or die( '<pre>' . ((is_object($GLOBALS["___mysqli_ston"])) ? mysqli_error($GLOBALS["___mysqli_ston"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );
++	$data = $db->prepare( 'SELECT password FROM users WHERE user = :user AND password = :password LIMIT 1;' );
++	$data->bindValue( ':user', $user, PDO::PARAM_STR );
++	$data->bindValue( ':password', md5( $pass_curr ), PDO::PARAM_STR );
++	$data->execute();
+ 
+-		// Feedback for the user
++	if( $pass_new !== '' && hash_equals( $pass_new, $pass_conf ) && $data->rowCount() === 1 ) {
++		$upd = $db->prepare( 'UPDATE users SET password = :password WHERE user = :user;' );
++		// MD5 залишено лише для сумісності зі схемою DVWA; рекомендація - Argon2id (розд. 5 звіту)
++		$upd->bindValue( ':password', md5( $pass_new ), PDO::PARAM_STR );
++		$upd->bindValue( ':user', $user, PDO::PARAM_STR );
++		$upd->execute();
++		session_regenerate_id( true );
+ 		$html .= "<pre>Password Changed.</pre>";
+ 	}
+ 	else {
+-		// Issue with passwords matching
+-		$html .= "<pre>Passwords did not match.</pre>";
++		$html .= "<pre>Passwords did not match or current password incorrect.</pre>";
+ 	}
+-
+-	((is_null($___mysqli_res = mysqli_close($GLOBALS["___mysqli_ston"]))) ? false : $___mysqli_res);
+ }
+ 
++// новий токен на кожне відображення форми
++generateSessionToken();
++
+ ?>

@@ -1,0 +1,14 @@
+FAILED (дефект виявлено)  test_regression.py::test_csrf_fixed_forged_get
+FAILED (дефект виявлено)  test_regression.py::test_csrf_fixed_forged_post_form
+FAILED (дефект виявлено)  test_regression.py::test_csrf_token_fixed_is_random_256bit
+FAILED (дефект виявлено)  test_regression.py::test_weak_session_fixed
+FAILED (дефект виявлено)  test_regression.py::test_cookie_flags_fixed
+FAILED (дефект виявлено)  test_regression.py::test_session_fixation_fixed
+FAILED (дефект виявлено)  test_regression.py::test_sqli_fixed
+FAILED (дефект виявлено)  test_regression.py::test_sqli_union_fixed[low]
+FAILED (дефект виявлено)  test_regression.py::test_sqli_union_fixed[medium]
+FAILED (дефект виявлено)  test_regression.py::test_sqli_union_fixed[high]
+FAILED (дефект виявлено)  test_regression.py::test_xss_reflected_fixed
+FAILED (дефект виявлено)  test_regression.py::test_xss_stored_fixed
+
+Тестів *_fixed: 12; падають на вразливому коді: 12

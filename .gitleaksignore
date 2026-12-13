@@ -1,0 +1,5 @@
+# Тріаж Gitleaks: хибні спрацювання (FP), позначені свідомо.
+# Значення - приклад анти-CSRF токена з довідки DVWA (vulnerabilities/csrf/help/help.php),
+# процитований у старому звіті scans/gitleaks.json (коміт 4fe36a9). Це не секрет.
+4fe36a987c5d0f6d7159f2fb15550a3f4b32f9b1:scans/gitleaks.json:generic-api-key:9
+4fe36a987c5d0f6d7159f2fb15550a3f4b32f9b1:scans/gitleaks.json:generic-api-key:10

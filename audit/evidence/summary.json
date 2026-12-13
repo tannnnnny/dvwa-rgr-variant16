@@ -1,32 +1,51 @@
 [
   {
-    "id": "F1",
-    "name": "CSRF (зміна пароля)",
-    "confirmed": true
+    "id": "F1_CSRF",
+    "name": "CSRF: зміна пароля адміністратора",
+    "cwe": "CWE-352",
+    "confirmed_vulnerable": true,
+    "blocked_on_fixed": true
   },
   {
-    "id": "F2",
-    "name": "Слабкі session ID",
-    "confirmed": true
+    "id": "F2_WEAK_SESSION",
+    "name": "Передбачувані ідентифікатори сесії",
+    "cwe": "CWE-330, CWE-341",
+    "confirmed_vulnerable": true,
+    "blocked_on_fixed": true
   },
   {
-    "id": "F3",
-    "name": "Прапорці cookie",
-    "confirmed": true
+    "id": "F3_COOKIE_FLAGS",
+    "name": "Відсутні атрибути захисту cookie сесії",
+    "cwe": "CWE-1004, CWE-1275, CWE-614",
+    "confirmed_vulnerable": true,
+    "blocked_on_fixed": true
   },
   {
-    "id": "F4",
-    "name": "SQL-ін'єкція",
-    "confirmed": true
+    "id": "F7_SESSION_FIXATION",
+    "name": "Фіксація сесії",
+    "cwe": "CWE-384",
+    "confirmed_vulnerable": true,
+    "blocked_on_fixed": true
   },
   {
-    "id": "F5",
+    "id": "F4_SQLI",
+    "name": "SQL-ін'єкція (UNION, витік хешів паролів)",
+    "cwe": "CWE-89",
+    "confirmed_vulnerable": true,
+    "blocked_on_fixed": true
+  },
+  {
+    "id": "F5_XSS_R",
     "name": "Відбите XSS",
-    "confirmed": true
+    "cwe": "CWE-79",
+    "confirmed_vulnerable": true,
+    "blocked_on_fixed": true
   },
   {
-    "id": "F6",
-    "name": "Збережене XSS",
-    "confirmed": true
+    "id": "F6_XSS_S",
+    "name": "Збережене XSS у гостьовій книзі",
+    "cwe": "CWE-79",
+    "confirmed_vulnerable": true,
+    "blocked_on_fixed": true
   }
 ]

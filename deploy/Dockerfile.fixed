@@ -1,0 +1,17 @@
+# Виправлений стенд DVWA (варіант 16): той самий образ, що й вразливий стенд,
+# поверх якого накладено виправлення з каталогу fixes/overlay.
+# Збирається з кореня репозиторію: docker compose -f deploy/compose.yml build
+FROM ghcr.io/digininja/dvwa@sha256:61167ec23fbf861f7d96a7beb4be3612d043d48dbc6b239d4f90d7e8cdff8115
+
+COPY fixes/overlay/ /var/www/html/
+
+# Виправлений обробник кожного модуля підставляється на ВСІ рівні безпеки,
+# тож рівень у cookie `security` (керований клієнтом) не повертає вразливий код.
+RUN set -eux; \
+    cd /var/www/html/vulnerabilities; \
+    for m in csrf weak_id sqli xss_r xss_s; do \
+      for lvl in low medium high impossible; do \
+        cp "$m/source/fixed.php" "$m/source/$lvl.php"; \
+      done; \
+    done; \
+    chown -R www-data:www-data /var/www/html

@@ -1,0 +1,33 @@
+
+=== BEFORE ===
+Semgrep: 55 знахідок у 220 файлах; {'WARNING': 27, 'ERROR': 28}
+  у модулях обсягу аудиту: 11; власні правила rgr16-*: 11
+    rgr16-cookie-without-httponly  vulnerabilities/weak_id/source/high.php:11
+    rgr16-cookie-without-httponly  vulnerabilities/weak_id/source/low.php:11
+    rgr16-cookie-without-httponly  vulnerabilities/weak_id/source/medium.php:7
+    rgr16-predictable-token  dvwa/includes/dvwaPage.inc.php:650
+    rgr16-sequential-session-value  vulnerabilities/weak_id/source/low.php:11
+    rgr16-session-cookie-params-insecure  dvwa/includes/dvwaPage.inc.php:72
+    rgr16-session-fixation-client-id-reused  dvwa/includes/dvwaPage.inc.php:103
+    rgr16-state-change-via-get-without-csrf-token  vulnerabilities/csrf/source/low.php:16
+    rgr16-state-change-via-get-without-csrf-token  vulnerabilities/csrf/source/medium.php:18
+    tainted-sql-string  vulnerabilities/sqli/source/low.php:10
+    tainted-sql-string  vulnerabilities/sqli/source/low.php:31
+Gitleaks: 1  ['generic-api-key  vulnerabilities/csrf/help/help.php']
+
+=== AFTER ===
+Semgrep: 44 знахідок у 225 файлах; {'WARNING': 22, 'ERROR': 22}
+  у модулях обсягу аудиту: 0; власні правила rgr16-*: 2
+Gitleaks: 1  ['generic-api-key  vulnerabilities/csrf/help/help.php']
+
+Gitleaks (репозиторій РГР з історією): []
+
+SCA (Trivy) образ debian 13.7: 4078 CVE {'CRITICAL': 13, 'HIGH': 450, 'MEDIUM': 2259, 'LOW': 1323, 'UNKNOWN': 33}, з виправленням: 2327
+  composer (vulnerabilities/api/composer.lock): 0 CVE; SBOM компонентів: 230
+   CRITICAL CVE-2026-119618 apache2 2.4.71-1~deb13u1 httpd:2.4/mod_http2: mod_http2: httpd: Remote code execution in mod_http2
+   CRITICAL CVE-2026-137827 apache2 2.4.72-1~deb13u1 mod_http2: httpd: mod_http2: race condition in host name lookups can lead to heap corrupti
+   CRITICAL CVE-2026-139281 linux-libc-dev 6.12.121-1 kernel: kernel: Firewall bypass via IPv6 fragment header offset truncation
+   CRITICAL CVE-2026-143060 linux-libc-dev  kernel: kernel: ksmbd: Unauthorized file access via improper access control evaluation
+   CRITICAL CVE-2026-60002 openssh-client  openssh: OpenSSH: Use-after-free vulnerability during host key re-exchange on the client s
+   CRITICAL CVE-2026-6653 libxml2  libxml2: mingw-libxml2: libxml2: Denial of Service via crafted XML input due to use-after-
+   CRITICAL CVE-2026-99362 linux-libc-dev 6.12.117-1 kernel: kernel: Out-of-bounds write in nfsd via crafted SEQUENCE compound requests

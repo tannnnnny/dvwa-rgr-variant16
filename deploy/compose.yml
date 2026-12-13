@@ -1,39 +1,71 @@
-volumes:
-  dvwa:
+# Ізольований стенд РГР (варіант 16).
+#   dvwa        - вразливий DVWA (оригінальний образ)  -> http://127.0.0.1:4280
+#   dvwa-fixed  - DVWA з виправленнями fixes/overlay    -> http://127.0.0.1:4281
+# Ізоляція:
+#   - DVWA і MariaDB під'єднано ЛИШЕ до мережі `lab` з internal: true -
+#     у контейнерів немає маршруту до зовнішньої мережі (перевірка: README);
+#   - з хоста стенд доступний тільки через проксі `gateway` (nginx),
+#     порти якого опубліковано лише на 127.0.0.1 (недоступні з мережі).
 
+name: dvwa-rgr16
 
 networks:
-  dvwa:
+  lab:            # ізольована мережа без виходу назовні
+    internal: true
+  edge:           # лише для публікації портів проксі на 127.0.0.1
 
+volumes:
+  db-vuln:
+  db-fixed:
+
+x-db: &db
+  image: docker.io/library/mariadb:10
+  environment:
+    - MYSQL_ROOT_PASSWORD=dvwa        # синтетичні облікові дані лише для стенда
+    - MYSQL_DATABASE=dvwa
+    - MYSQL_USER=dvwa
+    - MYSQL_PASSWORD=p@ssw0rd
+  restart: unless-stopped
 
 services:
   dvwa:
-    build: .
-    image: ghcr.io/digininja/dvwa:latest
-    # Change `always` to `build` to build from local source
-    pull_policy: always
+    image: ghcr.io/digininja/dvwa@sha256:61167ec23fbf861f7d96a7beb4be3612d043d48dbc6b239d4f90d7e8cdff8115
     environment:
       - DB_SERVER=db
-    depends_on:
-      - db
-    # Uncomment the next 2 lines to serve local source
-    # volumes:
-    #   - ./:/var/www/html
-    networks:
-      - dvwa
-    ports:
-      - 127.0.0.1:4280:80
+    depends_on: [db]
+    networks: [lab]
     restart: unless-stopped
 
   db:
-    image: docker.io/library/mariadb:10
-    environment:
-      - MYSQL_ROOT_PASSWORD=dvwa
-      - MYSQL_DATABASE=dvwa
-      - MYSQL_USER=dvwa
-      - MYSQL_PASSWORD=p@ssw0rd
+    <<: *db
     volumes:
-      - dvwa:/var/lib/mysql
-    networks:
-      - dvwa
+      - db-vuln:/var/lib/mysql
+    networks: [lab]
+
+  dvwa-fixed:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.fixed
+    image: dvwa-rgr16-fixed:latest
+    environment:
+      - DB_SERVER=db-fixed
+    depends_on: [db-fixed]
+    networks: [lab]
+    restart: unless-stopped
+
+  db-fixed:
+    <<: *db
+    volumes:
+      - db-fixed:/var/lib/mysql
+    networks: [lab]
+
+  gateway:
+    image: docker.io/library/nginx:1.27-alpine
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on: [dvwa, dvwa-fixed]
+    networks: [lab, edge]
+    ports:
+      - 127.0.0.1:4280:4280
+      - 127.0.0.1:4281:4281
     restart: unless-stopped

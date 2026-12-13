@@ -1,0 +1,142 @@
+{
+  "before": {
+    "semgrep_total": 55,
+    "semgrep_files": 220,
+    "semgrep_by_rule": {
+      "tainted-exec": 17,
+      "tainted-sql-string": 14,
+      "tainted-filename": 11,
+      "rgr16-cookie-without-httponly": 5,
+      "rgr16-state-change-via-get-without-csrf-token": 2,
+      "rgr16-session-cookie-params-insecure": 1,
+      "rgr16-session-fixation-client-id-reused": 1,
+      "rgr16-predictable-token": 1,
+      "phpinfo-use": 1,
+      "echoed-request": 1,
+      "rgr16-sequential-session-value": 1
+    },
+    "semgrep_by_severity": {
+      "WARNING": 27,
+      "ERROR": 28
+    },
+    "scope_total": 11,
+    "scope_findings": [
+      "rgr16-cookie-without-httponly  vulnerabilities/weak_id/source/high.php:11",
+      "rgr16-cookie-without-httponly  vulnerabilities/weak_id/source/low.php:11",
+      "rgr16-cookie-without-httponly  vulnerabilities/weak_id/source/medium.php:7",
+      "rgr16-predictable-token  dvwa/includes/dvwaPage.inc.php:650",
+      "rgr16-sequential-session-value  vulnerabilities/weak_id/source/low.php:11",
+      "rgr16-session-cookie-params-insecure  dvwa/includes/dvwaPage.inc.php:72",
+      "rgr16-session-fixation-client-id-reused  dvwa/includes/dvwaPage.inc.php:103",
+      "rgr16-state-change-via-get-without-csrf-token  vulnerabilities/csrf/source/low.php:16",
+      "rgr16-state-change-via-get-without-csrf-token  vulnerabilities/csrf/source/medium.php:18",
+      "tainted-sql-string  vulnerabilities/sqli/source/low.php:10",
+      "tainted-sql-string  vulnerabilities/sqli/source/low.php:31"
+    ],
+    "custom_total": 11,
+    "custom_findings": [
+      "rgr16-cookie-without-httponly  vulnerabilities/bac/source/low.php:94",
+      "rgr16-cookie-without-httponly  vulnerabilities/sqli_blind/cookie-input.php:12",
+      "rgr16-cookie-without-httponly  vulnerabilities/weak_id/source/high.php:11",
+      "rgr16-cookie-without-httponly  vulnerabilities/weak_id/source/low.php:11",
+      "rgr16-cookie-without-httponly  vulnerabilities/weak_id/source/medium.php:7",
+      "rgr16-predictable-token  dvwa/includes/dvwaPage.inc.php:650",
+      "rgr16-sequential-session-value  vulnerabilities/weak_id/source/low.php:11",
+      "rgr16-session-cookie-params-insecure  dvwa/includes/dvwaPage.inc.php:72",
+      "rgr16-session-fixation-client-id-reused  dvwa/includes/dvwaPage.inc.php:103",
+      "rgr16-state-change-via-get-without-csrf-token  vulnerabilities/csrf/source/low.php:16",
+      "rgr16-state-change-via-get-without-csrf-token  vulnerabilities/csrf/source/medium.php:18"
+    ],
+    "gitleaks": [
+      "generic-api-key  vulnerabilities/csrf/help/help.php"
+    ]
+  },
+  "after": {
+    "semgrep_total": 44,
+    "semgrep_files": 225,
+    "semgrep_by_rule": {
+      "tainted-exec": 17,
+      "tainted-sql-string": 12,
+      "tainted-filename": 11,
+      "rgr16-cookie-without-httponly": 2,
+      "phpinfo-use": 1,
+      "echoed-request": 1
+    },
+    "semgrep_by_severity": {
+      "WARNING": 22,
+      "ERROR": 22
+    },
+    "scope_total": 0,
+    "scope_findings": [],
+    "custom_total": 2,
+    "custom_findings": [
+      "rgr16-cookie-without-httponly  vulnerabilities/bac/source/low.php:94",
+      "rgr16-cookie-without-httponly  vulnerabilities/sqli_blind/cookie-input.php:12"
+    ],
+    "gitleaks": [
+      "generic-api-key  vulnerabilities/csrf/help/help.php"
+    ]
+  },
+  "gitleaks_repo": [],
+  "sca": {
+    "os": "debian 13.7",
+    "total": 4078,
+    "by_severity": {
+      "CRITICAL": 13,
+      "HIGH": 450,
+      "MEDIUM": 2259,
+      "LOW": 1323,
+      "UNKNOWN": 33
+    },
+    "fixable": 2327,
+    "critical": [
+      [
+        "CVE-2026-119618",
+        "apache2",
+        "2.4.71-1~deb13u1",
+        "httpd:2.4/mod_http2: mod_http2: httpd: Remote code execution in mod_http2"
+      ],
+      [
+        "CVE-2026-137827",
+        "apache2",
+        "2.4.72-1~deb13u1",
+        "mod_http2: httpd: mod_http2: race condition in host name lookups can lead to heap corrupti"
+      ],
+      [
+        "CVE-2026-139281",
+        "linux-libc-dev",
+        "6.12.121-1",
+        "kernel: kernel: Firewall bypass via IPv6 fragment header offset truncation"
+      ],
+      [
+        "CVE-2026-143060",
+        "linux-libc-dev",
+        "",
+        "kernel: kernel: ksmbd: Unauthorized file access via improper access control evaluation"
+      ],
+      [
+        "CVE-2026-60002",
+        "openssh-client",
+        "",
+        "openssh: OpenSSH: Use-after-free vulnerability during host key re-exchange on the client s"
+      ],
+      [
+        "CVE-2026-6653",
+        "libxml2",
+        "",
+        "libxml2: mingw-libxml2: libxml2: Denial of Service via crafted XML input due to use-after-"
+      ],
+      [
+        "CVE-2026-99362",
+        "linux-libc-dev",
+        "6.12.117-1",
+        "kernel: kernel: Out-of-bounds write in nfsd via crafted SEQUENCE compound requests"
+      ]
+    ],
+    "composer_targets": [
+      "vulnerabilities/api/composer.lock"
+    ],
+    "composer_vulns": 0,
+    "sbom_components": 230
+  }
+}

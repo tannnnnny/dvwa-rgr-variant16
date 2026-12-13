@@ -1,10 +1,26 @@
-# F3_COOKIE_FLAGS: Відсутні атрибути захисту cookie
+# F3_COOKIE_FLAGS: Відсутні атрибути захисту cookie сесії (CWE-1004, CWE-1275, CWE-614)
 
-Set-Cookie для dvwaSession (рівень low):
-  dvwaSession=5
+== ВРАЗЛИВИЙ стенд 4280
+Set-Cookie на першому зверненні (GET /login.php, до входу):
+    security=impossible; path=/; HttpOnly, PHPSESSID=9782ffb520ad34570fcce04bcf056a09; expires=Mon, 14 Dec 2026 15:45:36 GMT; Max-Age=86400; path=/; domain=127.0.0.1; HttpOnly; SameSite=Strict, PHPSESSID=e81b67adfe9fc7d25d5a95d411459174; expires=Mon, 14 Dec 2026 15:45:36 GMT; Max-Age=86400; path=/; domain=127.0.0.1; HttpOnly; SameSite=Strict
+Set-Cookie у відповіді на вхід (POST /login.php):
+    PHPSESSID=a02080e9cdaf69f321d1ed2085ba37db; expires=Mon, 14 Dec 2026 15:45:36 GMT; Max-Age=86400; path=/; domain=127.0.0.1
+Set-Cookie модуля Weak Session IDs:
+    dvwaSession=1
+PHPSESSID без HttpOnly і без SameSite: True
 
-Set-Cookie під час входу (PHPSESSID):
+== ВИПРАВЛЕНИЙ стенд 4281
+Set-Cookie на першому зверненні (GET /login.php, до входу):
+    security=impossible; path=/; HttpOnly; SameSite=Strict, PHPSESSID=46d009839e7e8e0cce02e2308c6a10b2; path=/; domain=127.0.0.1; HttpOnly; SameSite=Strict, PHPSESSID=207ad70cfdcedfd7b757fd06260b346a; path=/; domain=127.0.0.1; HttpOnly; SameSite=Strict
+Set-Cookie у відповіді на вхід (POST /login.php):
+    PHPSESSID=5e7d84f2d2ac4c39f708d10f4b42d79e; path=/; domain=127.0.0.1; HttpOnly; SameSite=Strict
+    PHPSESSID=680a8c7fb95ea39ac14a963f975458f6; path=/; domain=127.0.0.1; HttpOnly; SameSite=Strict
+Set-Cookie модуля Weak Session IDs:
+    dvwaSession=6caf43f9586a5c24b6e3528179b06465bd402532b10d594eca5c1a2844537e3a; expires=Sun, 13 Dec 2026 16:45:36 GMT; Max-Age=3600; path=/vulnerabilities/weak_id/; HttpOnly; SameSite=Strict
+PHPSESSID без HttpOnly і без SameSite: False
 
-Прапорець HttpOnly відсутній -> cookie доступний із JavaScript (крадіжка через XSS).
-Прапорець SameSite відсутній -> cookie додається до міжсайтових запитів (посилює CSRF, F1).
-Прапорець Secure відсутній -> cookie передається відкритим каналом.
+Примітка: стенд працює по HTTP, тому Secure виправлений код вмикає лише
+для HTTPS-запитів (dvwa_is_https); на HTTP-стенді Secure-cookie браузер не
+повернув би серверу. Для продуктивного середовища - лише HTTPS (розд. 5).
+
+ВИСНОВОК: вразливість підтверджено на 4280: True; на 4281 експлойт заблоковано: True

@@ -1,0 +1,27 @@
+# F7_SESSION_FIXATION: Фіксація сесії (CWE-384)
+
+== ВРАЗЛИВИЙ стенд 4280
+1) Зловмисник нав'язує жертві ідентифікатор PHPSESSID=rgr16fixationattack0000000000001
+   (наприклад, через XSS: document.cookie='PHPSESSID=...').
+2) Жертва входить як admin. PHPSESSID жертви після входу:
+    rgr16fixationattack0000000000001
+   Ідентифікатор змінився: False
+3) Зловмисник: GET /index.php з Cookie: PHPSESSID=rgr16fixationattack0000000000001
+   Підсумковий URL: http://127.0.0.1:4280/index.php
+    </ul><ul class="menuBlocks"><li class=""><a href="logout.php">Logout</a></li>
+    <div align="left"><em>Username:</em> admin<br /><em>Security Level:</em> impossible<br /><em>Locale:</em> en<br /><em>SQLi DB:</em> mysql</div>
+   Зловмисник автентифікований як admin: True
+
+== ВИПРАВЛЕНИЙ стенд 4281
+1) Зловмисник нав'язує жертві ідентифікатор PHPSESSID=rgr16fixationattack0000000000001
+   (наприклад, через XSS: document.cookie='PHPSESSID=...').
+2) Жертва входить як admin. PHPSESSID жертви після входу:
+    62313b7417c2446d5f77bee9c27e6bf3
+   Ідентифікатор змінився: True
+3) Зловмисник: GET /index.php з Cookie: PHPSESSID=rgr16fixationattack0000000000001
+   Підсумковий URL: http://127.0.0.1:4281/login.php
+    <title>Login :: Damn Vulnerable Web Application (DVWA)</title>
+   Зловмисник автентифікований як admin: False
+
+
+ВИСНОВОК: вразливість підтверджено на 4280: True; на 4281 експлойт заблоковано: True

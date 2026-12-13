@@ -1,6 +1,16 @@
-# F6_XSS_S: Збережене міжсайтове скриптування (гостьова книга)
+# F6_XSS_S: Збережене XSS у гостьовій книзі (CWE-79)
 
-POST /vulnerabilities/xss_s/ (mtxMessage=<script>…</script>)
+== ВРАЗЛИВИЙ стенд 4280
+POST /vulnerabilities/xss_s/  txtName=rgr16&mtxMessage=<script>alert('stored16')</script>&btnSign=Sign+Guestbook
+Повторний GET /vulnerabilities/xss_s/ - фрагмент:
+    <div id="guestbook_comments">Name: rgr16<br />Message: <script>alert('stored16')</script><br /></div>
+Збережений скрипт виводиться без екранування: True
 
-Скрипт збережено й повернуто при наступному перегляді сторінки: True
-Навантаження зберігається в БД і виконується в кожного відвідувача сторінки.
+== ВИПРАВЛЕНИЙ стенд 4281
+POST /vulnerabilities/xss_s/  txtName=rgr16&mtxMessage=<script>alert('stored16')</script>&btnSign=Sign+Guestbook
+Повторний GET /vulnerabilities/xss_s/ - фрагмент:
+    <div id="guestbook_comments">Name: rgr16<br />Message: &lt;script&gt;alert(&apos;stored16&apos;)&lt;/script&gt;<br /></div>
+Збережений скрипт виводиться без екранування: False
+
+
+ВИСНОВОК: вразливість підтверджено на 4280: True; на 4281 експлойт заблоковано: True

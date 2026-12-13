@@ -1,0 +1,88 @@
+# Власні правила Semgrep для профілю варіанта 16 («CSRF та керування сесіями»).
+# Стандартні набори p/php і p/security-audit цих дефектів не виявляють.
+rules:
+  - id: rgr16-state-change-via-get-without-csrf-token
+    languages: [php]
+    severity: ERROR
+    message: >-
+      Зміна стану (UPDATE/INSERT/DELETE) в обробнику GET-запиту без перевірки
+      анти-CSRF токена (checkToken). Підроблений запит з чужого сайту виконає дію
+      від імені жертви (CWE-352).
+    metadata: {cwe: "CWE-352: Cross-Site Request Forgery (CSRF)", profile: rgr16}
+    patterns:
+      - pattern-inside: |
+          if (isset($_GET[$KEY])) { ... }
+      - pattern-not-inside: |
+          if (isset($_GET[$KEY])) { ... checkToken(...); ... }
+      - pattern-regex: (?i)\b(UPDATE\s+`?\w+`?\s+SET|INSERT\s+INTO|DELETE\s+FROM)\b
+
+  - id: rgr16-cookie-without-httponly
+    languages: [php]
+    severity: WARNING
+    message: >-
+      Cookie встановлюється без прапорця HttpOnly (і без SameSite): значення
+      доступне з JavaScript і надсилається в міжсайтових запитах (CWE-1004, CWE-1275).
+    metadata: {cwe: "CWE-1004: Sensitive Cookie Without 'HttpOnly' Flag", profile: rgr16}
+    patterns:
+      - pattern-either:
+          - pattern: setcookie($N, $V)
+          - pattern: setcookie($N, $V, $E)
+          - pattern: setcookie($N, $V, $E, $P)
+          - pattern: setcookie($N, $V, $E, $P, $D)
+          - pattern: setcookie($N, $V, $E, $P, $D, $S)
+          - pattern: setcookie($N, $V, $E, $P, $D, $S, false)
+      - pattern-not: setcookie($N, $V, [..., 'httponly' => true, ...])
+
+  - id: rgr16-session-cookie-params-insecure
+    languages: [php]
+    severity: WARNING
+    message: >-
+      Параметри cookie сесії можуть вимикати HttpOnly/SameSite залежно від умови
+      (тут - від керованого клієнтом рівня безпеки). Прапорці мають бути сталими
+      (CWE-1004, CWE-1275).
+    metadata: {cwe: "CWE-1004: Sensitive Cookie Without 'HttpOnly' Flag", profile: rgr16}
+    patterns:
+      - pattern: session_set_cookie_params([..., 'httponly' => $H, ...])
+      - pattern-inside: |
+          function $F(...) { ... $H = false; ... }
+
+  - id: rgr16-session-fixation-client-id-reused
+    languages: [php]
+    severity: ERROR
+    message: >-
+      Ідентифікатор сесії береться з cookie клієнта й повторно встановлюється
+      (session_id($_COOKIE[...])) - нав'язаний зловмисником ID переживає вхід
+      (фіксація сесії, CWE-384). Після автентифікації викликайте session_regenerate_id(true).
+    metadata: {cwe: "CWE-384: Session Fixation", profile: rgr16}
+    pattern: session_id($_COOKIE[...])
+
+  - id: rgr16-predictable-token
+    languages: [php]
+    severity: WARNING
+    message: >-
+      Токен безпеки згенеровано з часу/лічильника (md5(uniqid()), rand, mt_rand):
+      значення передбачуване (CWE-330). Використовуйте random_bytes().
+    metadata: {cwe: "CWE-330: Use of Insufficiently Random Values", profile: rgr16}
+    pattern-either:
+      - pattern: md5(uniqid(...))
+      - pattern: sha1(uniqid(...))
+      - pattern: md5(mt_rand(...))
+      - pattern: sha1(mt_rand(...))
+
+  - id: rgr16-sequential-session-value
+    languages: [php]
+    severity: ERROR
+    message: >-
+      Значення cookie сесії - лічильник, що інкрементується: наступний
+      ідентифікатор тривіально передбачити (CWE-330, CWE-341).
+    metadata: {cwe: "CWE-341: Predictable from Observable State", profile: rgr16}
+    patterns:
+      - pattern-inside: |
+          $S++;
+          ...
+      - pattern-either:
+          - pattern: setcookie($N, $S, ...)
+          - pattern-inside: |
+              $V = $S;
+              ...
+      - pattern: setcookie($N, $V, ...)

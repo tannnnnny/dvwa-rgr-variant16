@@ -1,0 +1,4 @@
+requests
+playwright
+pillow
+# після встановлення: python -m playwright install chromium

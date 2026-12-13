@@ -1,0 +1,134 @@
+--- a/original/dvwa/includes/dvwaPage.inc.php
++++ b/overlay/dvwa/includes/dvwaPage.inc.php
+@@ -43,20 +43,37 @@ if( !isset( $_COOKIE[ 'security' ] ) || !in_array( $_COOKIE[ 'security' ], $secu
+  * flags and the new id (or the same one if we wish to keep it).
+ */
+-function dvwa_start_session() {
+-	// This will setup the session cookie based on
+-	// the security level.
++/*
++ * [РГР-16 FIX F3/F7] Безпечні параметри cookie сесії НЕ залежать від рівня
++ * безпеки: HttpOnly і SameSite=Strict завжди, Secure - щойно запит іде через
++ * HTTPS (на HTTP-стенді браузер не повернув би Secure-cookie і вхід зламався б).
++ * session.use_strict_mode=1 - PHP відкидає ідентифікатори, яких не видавав
++ * (захист від фіксації сесії, CWE-384).
++ */
++function dvwa_is_https() {
++	return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
++		|| (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
++}
++
++function dvwa_session_cookie_params() {
++	ini_set('session.use_strict_mode', '1');
++	ini_set('session.use_only_cookies', '1');
++	ini_set('session.cookie_httponly', '1');
++	session_set_cookie_params([
++		'lifetime' => 0,                 // сесійний cookie, без 24-год. «хвоста»
++		'path'     => '/',
++		'domain'   => parse_url($_SERVER['HTTP_HOST'], PHP_URL_HOST),
++		'secure'   => dvwa_is_https(),
++		'httponly' => true,
++		'samesite' => 'Strict',
++	]);
++}
+ 
+-	$security_level = dvwaSecurityLevelGet();
+-	if ($security_level == 'impossible') {
+-		$httponly = true;
+-		$samesite = "Strict";
+-	}
+-	else {
+-		$httponly = false;
+-		$samesite = "";
+-	}
++function dvwa_start_session() {
++	// [РГР-16 FIX] однакові захисні прапорці для всіх рівнів безпеки
++	$httponly = true;
++	$samesite = "Strict";
+ 
+-	$maxlifetime = 86400;
+-	$secure = false;
++	$maxlifetime = 0;
++	$secure = dvwa_is_https();
+ 	$domain = parse_url($_SERVER['HTTP_HOST'], PHP_URL_HOST);
+ 
+@@ -95,13 +112,9 @@ function dvwa_start_session() {
+ 	 * the Set-Cookie header.
+ 	*/
+-	if ($security_level == 'impossible') {
+-		session_start();
+-		session_regenerate_id(); // force a new id to be generated
+-	}
+-	else {
+-		if (isset($_COOKIE[session_name()])) // if a session id already exists
+-			session_id($_COOKIE[session_name()]); // we keep the same id
+-		session_start(); // otherwise a new one will be generated here
+-	}
++	// [РГР-16 FIX F7] ідентифікатор, отриманий ДО входу, ніколи не
++	// переноситься в автентифіковану сесію: завжди новий ID, старий знищується.
++	ini_set('session.use_strict_mode', '1');
++	session_start();
++	session_regenerate_id(true);
+ }
+ 
+@@ -110,4 +123,5 @@ if (array_key_exists ("Login", $_POST) && $_POST['Login'] == "Login") {
+ } else {
+ 	if (!session_id()) {
++		dvwa_session_cookie_params(); // [РГР-16 FIX F3] прапорці і для анонімної сесії
+ 		session_start();
+ 	}
+@@ -139,4 +153,6 @@ function dvwaPageStartup( $pActions ) {
+ 
+ function dvwaLogin( $pUsername ) {
++	// [РГР-16 FIX F7] зміна рівня привілеїв -> новий ідентифікатор сесії
++	session_regenerate_id(true);
+ 	$dvwaSession =& dvwaSessionGrab();
+ 	$dvwaSession[ 'username' ] = $pUsername;
+@@ -158,4 +174,6 @@ function dvwaLogout() {
+ 	$dvwaSession =& dvwaSessionGrab();
+ 	unset( $dvwaSession[ 'username' ] );
++	// [РГР-16 FIX F7] інвалідувати серверну сесію, а не лише прибрати ім'я
++	session_regenerate_id(true);
+ }
+ 
+@@ -224,5 +242,6 @@ function dvwaSecurityLevelSet( $pSecurityLevel ) {
+ 	}
+ 
+-	setcookie( 'security', $pSecurityLevel, 0, "/", "", false, $httponly );
++	// [РГР-16 FIX F3] cookie рівня безпеки - завжди HttpOnly, SameSite=Strict
++	setcookie( 'security', $pSecurityLevel, [ 'expires' => 0, 'path' => '/', 'secure' => dvwa_is_https(), 'httponly' => true, 'samesite' => 'Strict' ] );
+ 	$_COOKIE['security'] = $pSecurityLevel;
+ }
+@@ -614,12 +633,7 @@ function dvwaGuestbook() {
+ 
+ 	while( $row = mysqli_fetch_row( $result ) ) {
+-		if( dvwaSecurityLevelGet() == 'impossible' ) {
+-			$name    = htmlspecialchars( $row[0] );
+-			$comment = htmlspecialchars( $row[1] );
+-		}
+-		else {
+-			$name    = $row[0];
+-			$comment = $row[1];
+-		}
++		// [РГР-16 FIX F6] контекстне екранування ВИВОДУ для всіх рівнів
++		$name    = htmlspecialchars( $row[0], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
++		$comment = htmlspecialchars( $row[1], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+ 
+ 		$guestbook .= "<div id=\"guestbook_comments\">Name: {$name}<br />" . "Message: {$comment}<br /></div>\n";
+@@ -638,5 +652,7 @@ function checkToken( $user_token, $session_token, $returnURL ) {  # Validate the
+ 	}
+ 
+-	if( $user_token !== $session_token || !isset( $session_token ) ) {
++	// [РГР-16 FIX F1] порівняння за сталий час, порожній токен не приймається
++	if( !is_string( $user_token ) || !is_string( $session_token ) || $session_token === ''
++	    || !hash_equals( $session_token, $user_token ) ) {
+ 		dvwaMessagePush( 'CSRF token is incorrect' );
+ 		dvwaRedirect( $returnURL );
+@@ -648,5 +664,6 @@ function generateSessionToken() {  # Generate a brand new (CSRF) token
+ 		destroySessionToken();
+ 	}
+-	$_SESSION[ 'session_token' ] = md5( uniqid() );
++	// [РГР-16 FIX F1] було md5(uniqid()) - похідне від часу, передбачуване (CWE-330)
++	$_SESSION[ 'session_token' ] = bin2hex( random_bytes( 32 ) );
+ }
+ 

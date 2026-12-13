@@ -1,0 +1,49 @@
+--- a/original/vulnerabilities/xss_s/source/low.php
++++ b/overlay/vulnerabilities/xss_s/source/fixed.php
+@@ -1,22 +1,30 @@
+ <?php
++/*
++ * [РГР-16 FIX F6] Збережене XSS у гостьовій книзі (CWE-79).
++ *
++ * БУЛО (low.php + dvwaGuestbook()):
++ *   INSERT INTO guestbook ( comment, name ) VALUES ( '$message', '$name' );
++ *   ... "Message: {$comment}"   // вивід із БД без екранування
++ *
++ * СТАЛО:
++ *   - запис параметризованим запитом PDO (дані зберігаються як є, без
++ *     «подвійного» екранування) з перевіркою довжини;
++ *   - екранування ПРИ ВИВОДІ в dvwaGuestbook() (dvwaPage.inc.php) - саме
++ *     воно нейтралізує і нові, і вже збережені раніше навантаження.
++ */
+ 
+ if( isset( $_POST[ 'btnSign' ] ) ) {
+-	// Get input
+-	$message = trim( $_POST[ 'mtxMessage' ] );
+-	$name    = trim( $_POST[ 'txtName' ] );
++	$message = trim( (string)( $_POST[ 'mtxMessage' ] ?? '' ) );
++	$name    = trim( (string)( $_POST[ 'txtName' ] ?? '' ) );
+ 
+-	// Sanitize message input
+-	$message = stripslashes( $message );
+-	$message = ((isset($GLOBALS["___mysqli_ston"]) && is_object($GLOBALS["___mysqli_ston"])) ? mysqli_real_escape_string($GLOBALS["___mysqli_ston"],  $message ) : ((trigger_error("[MySQLConverterToo] Fix the mysql_escape_string() call! This code does not work.", E_USER_ERROR)) ? "" : ""));
+-
+-	// Sanitize name input
+-	$name = ((isset($GLOBALS["___mysqli_ston"]) && is_object($GLOBALS["___mysqli_ston"])) ? mysqli_real_escape_string($GLOBALS["___mysqli_ston"],  $name ) : ((trigger_error("[MySQLConverterToo] Fix the mysql_escape_string() call! This code does not work.", E_USER_ERROR)) ? "" : ""));
+-
+-	// Update database
+-	$query  = "INSERT INTO guestbook ( comment, name ) VALUES ( '$message', '$name' );";
+-	$result = mysqli_query($GLOBALS["___mysqli_ston"],  $query ) or die( '<pre>' . ((is_object($GLOBALS["___mysqli_ston"])) ? mysqli_error($GLOBALS["___mysqli_ston"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );
+-
+-	//mysql_close();
++	if( $message === '' || $name === '' || mb_strlen( $message ) > 300 || mb_strlen( $name ) > 30 ) {
++		$html .= "<pre>Name (1-30) and message (1-300 characters) are required.</pre>";
++	}
++	else {
++		$data = $db->prepare( 'INSERT INTO guestbook ( comment, name ) VALUES ( :message, :name );' );
++		$data->bindValue( ':message', $message, PDO::PARAM_STR );
++		$data->bindValue( ':name', $name, PDO::PARAM_STR );
++		$data->execute();
++	}
+ }
+-
+ ?>
